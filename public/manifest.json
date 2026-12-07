@@ -1,0 +1,9 @@
+{
+  "name": "Toronto Eagles U10 A West",
+  "short_name": "Eagles U10 A",
+  "description": "GTHL U10 A West Game Results and Standings for the Toronto Eagles",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1324",
+  "theme_color": "#0f1e3d"
+}

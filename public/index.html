@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1e3d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Toronto Eagles · GTHL U10 A West</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-main">
+        <div class="brand">
+          <div class="brand-crest" id="brand-crest">
+            <img src="/api/logo/TEG" alt="Toronto Eagles" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="crest-fallback" style="display:none;">TEG</span>
+          </div>
+          <div class="brand-text">
+            <h1>Toronto Eagles</h1>
+            <p class="subtitle">GTHL · U10 A West <span id="season-pill" class="season-pill"></span></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="copy-btn" class="icon-btn" title="Copy summary for WhatsApp / TeamSnap" aria-label="Copy summary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">Copy</span>
+          </button>
+          <button id="refresh-btn" class="icon-btn primary" title="Refresh from GTHL now" aria-label="Refresh now">
+            <svg class="refresh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span class="btn-label">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="eagles-summary" class="eagles-strip" aria-label="Toronto Eagles quick stats">
+        <div class="stat-pill"><span class="stat-label">Rank</span><span class="stat-value" id="stat-rank">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Record</span><span class="stat-value" id="stat-record">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Points</span><span class="stat-value" id="stat-pts">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Streak</span><span class="stat-value" id="stat-streak">—</span></div>
+      </section>
+
+      <div class="sync-bar">
+        <span id="last-updated">Loading league data…</span>
+        <span id="next-refresh" class="next-refresh">Auto-refresh 11:59 PM</span>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Dashboard sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="results" id="tab-results">
+        Results
+        <span class="tab-badge" id="badge-results">0</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="upcoming" id="tab-upcoming">
+        Upcoming
+        <span class="tab-badge" id="badge-upcoming">0</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="standings" id="tab-standings">
+        Standings
+        <span class="tab-badge" id="badge-standings">0</span>
+      </button>
+    </nav>
+
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <main class="content">
+      <!-- TAB 1: GAME RESULTS -->
+      <section id="panel-results" class="tab-panel active" role="tabpanel" aria-labelledby="tab-results">
+        <div class="filter-bar">
+          <div class="segmented" role="group" aria-label="Results view filter">
+            <button class="seg-btn active" data-results-filter="all">All Results</button>
+            <button class="seg-btn" data-results-filter="eagles">Eagles Only</button>
+          </div>
+          <select id="team-filter" class="team-select" aria-label="Filter results by team">
+            <option value="ALL">All U10 A West Teams</option>
+          </select>
+        </div>
+
+        <div id="games-list" class="games-list">
+          <div class="loading-state">Loading U10 A West game results…</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPCOMING SCHEDULE -->
+      <section id="panel-upcoming" class="tab-panel" role="tabpanel" aria-labelledby="tab-upcoming">
+        <div class="filter-bar">
+          <div class="segmented" role="group" aria-label="Upcoming schedule filter">
+            <button class="seg-btn active" data-upcoming-filter="all">All Games</button>
+            <button class="seg-btn" data-upcoming-filter="eagles">Eagles Only</button>
+          </div>
+          <select id="upcoming-team-filter" class="team-select" aria-label="Filter upcoming schedule by team">
+            <option value="ALL">All U10 A West Teams</option>
+          </select>
+        </div>
+
+        <div id="upcoming-list" class="games-list">
+          <div class="loading-state">Loading upcoming U10 A West schedule…</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: STANDINGS -->
+      <section id="panel-standings" class="tab-panel" role="tabpanel" aria-labelledby="tab-standings">
+        <div class="standings-actions">
+          <a
+            class="mhr-link-btn"
+            href="https://myhockeyrankings.com/division-info?d=1127&y=2026"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>View MYHockey Rankings (Division)</span>
+          </a>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="standings-table" id="standings-table">
+              <thead>
+                <tr>
+                  <th class="col-rank sticky-col">#</th>
+                  <th class="col-team sticky-col-2">Team</th>
+                  <th data-sort="gp">GP</th>
+                  <th>W-L-T</th>
+                  <th data-sort="pts" class="sorted-desc">PTS</th>
+                  <th data-sort="winPct">WIN%</th>
+                  <th data-sort="gfa">GFA</th>
+                  <th data-sort="gaa">GAA</th>
+                  <th>Home</th>
+                  <th>Away</th>
+                  <th>P10</th>
+                  <th>Streak</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body">
+                <tr><td colspan="12" class="loading-state">Loading U10 A West standings…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-hint">Swipe table horizontally on mobile for full splits · Tap column headers to sort</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Data from <a href="https://gthlcanada.com/" target="_blank" rel="noopener">GTHL Canada</a> (Agilex) · Refreshes nightly at 11:59 PM
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

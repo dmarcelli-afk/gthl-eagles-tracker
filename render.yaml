@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: gthl-eagles-u10a
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: TZ
+        value: America/Toronto
+      - key: NODE_VERSION
+        value: "22"

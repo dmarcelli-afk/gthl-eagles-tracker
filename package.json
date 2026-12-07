@@ -1,0 +1,13 @@
+{
+  "name": "gthl-eagles-tracker",
+  "version": "1.0.0",
+  "description": "GTHL U10 A West Standings & Game Results Dashboard for Toronto Eagles",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "refresh": "node scraper.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
