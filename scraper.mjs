@@ -301,7 +301,9 @@ async function fetchSchedules(eventId, seasonRange) {
   const f1 = extractFormFields(h1);
   f1.set('ddlDiv', CONFIG.divisionCode);
   f1.set('ddlCat', CONFIG.categoryCode);
-  f1.set('ddlRegion', CONFIG.region);
+  // Query ALL regions because Agilex leaves the Region column blank for some
+  // West home games (e.g. George Bell Titans); we filter to division teams below.
+  f1.set('ddlRegion', 'ALL');
   f1.set('ddlType', 'ALL');
   f1.set('ddlClub', 'ALL');
   f1.set('ddlArena', 'ALL');
@@ -331,10 +333,15 @@ export async function refreshLeagueData() {
   const seasonRange = getSeasonDateRange(startedAt);
   const eventId = await discoverEventId();
 
-  const [standings, games] = await Promise.all([
+  const [standings, allGames] = await Promise.all([
     fetchStandings(eventId),
     fetchSchedules(eventId, seasonRange),
   ]);
+
+  const divisionTeams = new Set(standings.map(s => s.team.toLowerCase()));
+  const games = allGames.filter(
+    g => divisionTeams.has(g.awayTeam.toLowerCase()) || divisionTeams.has(g.homeTeam.toLowerCase())
+  );
 
   const completedGames = games
     .filter(g => g.isCompleted)
